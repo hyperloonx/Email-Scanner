@@ -252,7 +252,8 @@ export async function analyzeSingleEmail(req: Request, res: Response) {
     return;
   }
 
-  const emailId = req.params.emailId;
+  const rawEmailId = req.params.emailId;
+  const emailId = Array.isArray(rawEmailId) ? rawEmailId[0] : rawEmailId;
   if (!emailId) {
     res.status(400).json({ error: "emailId is required" });
     return;

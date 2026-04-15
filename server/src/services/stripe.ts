@@ -5,7 +5,7 @@ import { prisma } from "../config/prisma.js";
 
 const stripeClient = env.STRIPE_SECRET_KEY
   ? new Stripe(env.STRIPE_SECRET_KEY, {
-      apiVersion: "2025-03-31.basil",
+      apiVersion: "2025-08-27.basil",
     })
   : null;
 
@@ -115,9 +115,8 @@ async function upsertSubscriptionFromStripe(stripeSubscription: Stripe.Subscript
     return;
   }
 
-  const periodEnd = stripeSubscription.current_period_end
-    ? new Date(stripeSubscription.current_period_end * 1000)
-    : null;
+  const periodEndUnix = stripeSubscription.items.data[0]?.current_period_end;
+  const periodEnd = periodEndUnix ? new Date(periodEndUnix * 1000) : null;
 
   await prisma.subscription.update({
     where: { id: existing.id },

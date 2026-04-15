@@ -59,7 +59,7 @@ Set the required values in `server/.env`:
 
 ```bash
 npm run db:generate
-npm run db:push
+DATABASE_URL=file:./prisma/dev.db npm run db:push
 ```
 
 ### 4) Run development servers

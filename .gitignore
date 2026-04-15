@@ -10,4 +10,8 @@ dist
 coverage
 server/prisma/dev.db
 server/prisma/dev.db-journal
+server/prisma/prisma/
 client/.env
+*.tsbuildinfo
+client/vite.config.js
+client/vite.config.d.ts
