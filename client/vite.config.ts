@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 5173,
+      host: "0.0.0.0",
+      allowedHosts: ["localhost", ".lhr.life", ".localhost.run", ".loca.lt"],
       proxy: {
         "/api": {
           target: backendTarget,
