@@ -5,6 +5,7 @@ import { env } from "../config/env.js";
 import { buildGoogleAuthUrl, createOAuthClient } from "../services/googleOAuth.js";
 import { sessionCookieName } from "../middleware/requireAuth.js";
 import { sessionCookieOptions, signSessionToken } from "../services/jwt.js";
+import { seedDemoUserAndInbox } from "../services/demoData.js";
 
 export function startGoogleAuth(_req: Request, res: Response) {
   const authUrl = buildGoogleAuthUrl();
@@ -103,4 +104,19 @@ export function logout(req: Request, res: Response) {
   });
   req.user = undefined;
   res.status(204).send();
+}
+
+export async function loginAsDemoUser(_req: Request, res: Response) {
+  const demoUser = await seedDemoUserAndInbox();
+  const sessionToken = signSessionToken(demoUser);
+  res.cookie(sessionCookieName, sessionToken, sessionCookieOptions);
+
+  res.json({
+    ok: true,
+    user: {
+      id: demoUser.id,
+      email: demoUser.email,
+      name: demoUser.name,
+    },
+  });
 }

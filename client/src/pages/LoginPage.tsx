@@ -1,11 +1,29 @@
-import { loginWithGoogle } from "../api/client";
+import { loginAsDemoUser, loginWithGoogle } from "../api/client";
+import { useState } from "react";
 
 type LoginPageProps = {
   notice: string | null;
   error: string | null;
+  onDemoLoggedIn: () => void;
 };
 
-export function LoginPage({ notice, error }: LoginPageProps) {
+export function LoginPage({ notice, error, onDemoLoggedIn }: LoginPageProps) {
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+
+  async function handleDemoLogin() {
+    setIsDemoLoading(true);
+    setDemoError(null);
+    try {
+      await loginAsDemoUser();
+      onDemoLoggedIn();
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : "Demo login failed.");
+    } finally {
+      setIsDemoLoading(false);
+    }
+  }
+
   return (
     <main
       style={{
@@ -64,23 +82,58 @@ export function LoginPage({ notice, error }: LoginPageProps) {
           </div>
         ) : null}
 
-        <button
-          type="button"
-          onClick={loginWithGoogle}
-          style={{
-            width: "100%",
-            border: "none",
-            borderRadius: 10,
-            background: "#111827",
-            color: "#ffffff",
-            fontSize: 15,
-            fontWeight: 700,
-            padding: "12px 14px",
-            cursor: "pointer",
-          }}
-        >
-          Continue with Gmail OAuth
-        </button>
+        <div style={{ display: "grid", gap: 10 }}>
+          <button
+            type="button"
+            onClick={loginWithGoogle}
+            style={{
+              width: "100%",
+              border: "none",
+              borderRadius: 10,
+              background: "#111827",
+              color: "#ffffff",
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "12px 14px",
+              cursor: "pointer",
+            }}
+          >
+            Continue with Gmail OAuth
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void handleDemoLogin()}
+            disabled={isDemoLoading}
+            style={{
+              width: "100%",
+              border: "1px solid #2563eb",
+              borderRadius: 10,
+              background: "#eff6ff",
+              color: "#1d4ed8",
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "12px 14px",
+              cursor: isDemoLoading ? "not-allowed" : "pointer",
+            }}
+          >
+            {isDemoLoading ? "Launching demo..." : "Try Instant Demo"}
+          </button>
+        </div>
+
+        {demoError ? (
+          <div
+            style={{
+              borderRadius: 10,
+              border: "1px solid #fda4af",
+              background: "#fff1f2",
+              color: "#be123c",
+              padding: "10px 12px",
+            }}
+          >
+            {demoError}
+          </div>
+        ) : null}
 
         <ul style={{ margin: 0, paddingLeft: 20, color: "#6b7280", lineHeight: 1.7 }}>
           <li>OAuth access includes read-only Gmail scope.</li>

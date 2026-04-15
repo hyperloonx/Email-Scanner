@@ -15,6 +15,15 @@ export function getCurrentUser() {
   return apiRequest<UserSession>("/api/auth/me");
 }
 
+export function loginAsDemoUser() {
+  return apiRequest<{ ok: boolean; user: { id: string; email: string; name: string | null } }>(
+    "/api/auth/demo",
+    {
+      method: "POST",
+    }
+  );
+}
+
 export function logout() {
   return apiRequest<void>("/api/auth/logout", {
     method: "POST",

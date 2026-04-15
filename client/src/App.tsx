@@ -82,7 +82,15 @@ export default function App() {
   }
 
   if (state.status === "unauthenticated") {
-    return <LoginPage notice={state.notice} error={state.error} />;
+    return (
+      <LoginPage
+        notice={state.notice}
+        error={state.error}
+        onDemoLoggedIn={() => {
+          void loadSession();
+        }}
+      />
+    );
   }
 
   return (

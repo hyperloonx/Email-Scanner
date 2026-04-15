@@ -107,6 +107,7 @@ Recommended Stripe events:
 
 - `GET /api/auth/google` - Start Gmail OAuth
 - `GET /api/auth/google/callback` - OAuth callback
+- `POST /api/auth/demo` - Seed demo user/inbox and login instantly
 - `GET /api/auth/me` - Current session user
 - `POST /api/auth/logout` - Logout
 
