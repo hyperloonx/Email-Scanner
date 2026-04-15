@@ -1,0 +1,136 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  picture           String?
+  googleId          String    @unique @map("google_id")
+  accessToken       String?   @map("access_token") @db.Text
+  refreshToken      String?   @map("refresh_token") @db.Text
+  tokenExpiry       DateTime? @map("token_expiry")
+
+  // Subscription
+  stripeCustomerId  String?   @unique @map("stripe_customer_id")
+  subscriptionId    String?   @unique @map("subscription_id")
+  subscriptionStatus SubscriptionStatus @default(FREE) @map("subscription_status")
+  subscriptionPlan  String?   @map("subscription_plan")
+  subscriptionEnd   DateTime? @map("subscription_end")
+
+  // Settings
+  scanFrequency     Int       @default(15) @map("scan_frequency") // minutes
+  maxEmailsPerScan  Int       @default(50) @map("max_emails_per_scan")
+  autoSummarize     Boolean   @default(true) @map("auto_summarize")
+  priorityEnabled   Boolean   @default(true) @map("priority_enabled")
+  notificationsEnabled Boolean @default(true) @map("notifications_enabled")
+
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  emails            Email[]
+  scanJobs          ScanJob[]
+  labelFilters      LabelFilter[]
+
+  @@map("users")
+}
+
+model Email {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  gmailMessageId  String    @unique @map("gmail_message_id")
+  threadId        String?   @map("thread_id")
+
+  // Email metadata
+  subject         String    @db.Text
+  fromEmail       String    @map("from_email")
+  fromName        String?   @map("from_name")
+  toEmail         String    @map("to_email")
+  snippet         String?   @db.Text
+  bodyText        String?   @map("body_text") @db.Text
+  bodyHtml        String?   @map("body_html") @db.Text
+  labels          String[]
+  hasAttachments  Boolean   @default(false) @map("has_attachments")
+  isRead          Boolean   @default(false) @map("is_read")
+  isStarred       Boolean   @default(false) @map("is_starred")
+  receivedAt      DateTime  @map("received_at")
+
+  // AI Analysis
+  aiSummary       String?   @map("ai_summary") @db.Text
+  aiPriority      Priority  @default(NORMAL) @map("ai_priority")
+  aiCategory      String?   @map("ai_category")
+  aiActionItems   String[]  @map("ai_action_items")
+  aiSentiment     String?   @map("ai_sentiment")
+  aiKeywords      String[]  @map("ai_keywords")
+  analyzedAt      DateTime? @map("analyzed_at")
+
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([receivedAt])
+  @@index([aiPriority])
+  @@map("emails")
+}
+
+model ScanJob {
+  id          String      @id @default(cuid())
+  userId      String      @map("user_id")
+  status      JobStatus   @default(PENDING)
+  emailsFound Int         @default(0) @map("emails_found")
+  emailsProcessed Int     @default(0) @map("emails_processed")
+  error       String?     @db.Text
+  startedAt   DateTime?   @map("started_at")
+  completedAt DateTime?   @map("completed_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("scan_jobs")
+}
+
+model LabelFilter {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  label     String
+  action    String    // skip, prioritize, archive
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, label])
+  @@map("label_filters")
+}
+
+enum SubscriptionStatus {
+  FREE
+  PRO
+  CANCELLED
+  PAST_DUE
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  NORMAL
+  LOW
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
