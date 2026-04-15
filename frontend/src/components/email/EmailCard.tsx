@@ -57,7 +57,7 @@ export const EmailCard: React.FC<EmailCardProps> = ({ email, onClick, selected =
           <div className="mt-2 flex flex-wrap gap-1">
             {email.aiActionItems.slice(0, 2).map((item, i) => (
               <span
-                key={i}
+                key={`${i}-${item}`}
                 className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full"
               >
                 ✓ {item}

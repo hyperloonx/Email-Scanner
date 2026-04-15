@@ -4,6 +4,9 @@ import { AuthRequest } from '../middleware/auth';
 import { scanEmails } from '../services/scanService';
 import { analyzeEmail } from '../services/aiService';
 
+type PriorityGroupByResult = { aiPriority: string; _count: { aiPriority: number } };
+type CategoryGroupByResult = { aiCategory: string | null; _count: { aiCategory: number } };
+
 export async function getEmails(req: AuthRequest, res: Response) {
   try {
     const {
@@ -176,13 +179,13 @@ export async function getDashboardStats(req: AuthRequest, res: Response) {
     res.json({
       totalEmails,
       unreadEmails,
-      priorityBreakdown: priorityBreakdown.map((p: { aiPriority: string; _count: { aiPriority: number } }) => ({
+      priorityBreakdown: priorityBreakdown.map((p: PriorityGroupByResult) => ({
         priority: p.aiPriority,
         count: p._count.aiPriority,
       })),
       categoryBreakdown: categoryBreakdown
-        .filter((c: { aiCategory: string | null; _count: { aiCategory: number } }) => c.aiCategory)
-        .map((c: { aiCategory: string | null; _count: { aiCategory: number } }) => ({
+        .filter((c: CategoryGroupByResult) => c.aiCategory)
+        .map((c: CategoryGroupByResult) => ({
           category: c.aiCategory,
           count: c._count.aiCategory,
         })),

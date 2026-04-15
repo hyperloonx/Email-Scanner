@@ -166,8 +166,8 @@ export const DashboardOverview: React.FC = () => {
                   }
                   labelLine={false}
                 >
-                  {stats.categoryBreakdown.map((_, i) => (
-                    <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
+                  {stats.categoryBreakdown.map((entry, i) => (
+                    <Cell key={entry.category || i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
                   ))}
                 </Pie>
                 <Legend />
