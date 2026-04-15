@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String          @id @default(cuid())
+  email             String          @unique
+  name              String?
+  googleId          String          @unique
+  avatarUrl         String?
+  accessToken       String
+  refreshToken      String
+  tokenExpiry       DateTime?
+  emailSyncToken    String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  emails            Email[]
+  analyses          EmailAnalysis[]
+  subscription      Subscription?
+  billingEvents     BillingEvent[]
+}
+
+model Email {
+  id            String          @id @default(cuid())
+  userId        String
+  gmailMessageId String
+  threadId      String?
+  fromAddress   String
+  toAddress     String
+  subject       String
+  snippet       String
+  bodyText      String
+  receivedAt    DateTime
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  analyses      EmailAnalysis[]
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gmailMessageId])
+  @@index([userId, receivedAt])
+}
+
+model EmailAnalysis {
+  id            String      @id @default(cuid())
+  userId        String
+  emailId       String
+  summary       String
+  priorityScore Int
+  priorityLabel PriorityLabel
+  rationale     String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email         Email       @relation(fields: [emailId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, emailId])
+  @@index([userId, priorityScore])
+}
+
+model Subscription {
+  id                   String               @id @default(cuid())
+  userId               String               @unique
+  stripeCustomerId     String               @unique
+  stripeSubscriptionId String?              @unique
+  status               SubscriptionStatus   @default(INACTIVE)
+  priceId              String?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  user                 User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BillingEvent {
+  id            String      @id @default(cuid())
+  userId        String?
+  eventId       String      @unique
+  eventType     String
+  payload       String
+  createdAt     DateTime    @default(now())
+  user          User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventType, createdAt])
+}
+
+enum PriorityLabel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  CANCELED
+  INACTIVE
+}

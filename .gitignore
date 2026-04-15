@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.env.local
+.env.*
+!.env.example
+!**/.env.example
+.DS_Store
+*.log
+coverage
+server/prisma/dev.db
+server/prisma/dev.db-journal
+server/prisma/prisma/
+client/.env
+*.tsbuildinfo
+client/vite.config.js
+client/vite.config.d.ts
